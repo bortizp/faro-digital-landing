@@ -1,0 +1,17 @@
+# Dependencias y build
+node_modules/
+dist/
+coverage/
+
+# Secretos y config local
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
