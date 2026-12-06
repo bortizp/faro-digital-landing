@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Faro">
+  <!-- Ícono simple de un faro: haz de luz, torre y base -->
+  <path d="M32 14 L60 6 L60 22 Z" fill="#f5b700" opacity="0.85"/>
+  <path d="M32 14 L4 6 L4 22 Z" fill="#f5b700" opacity="0.85"/>
+  <rect x="26" y="8" width="12" height="10" rx="2" fill="#f5b700"/>
+  <path d="M24 18 H40 L44 56 H20 Z" fill="#0b3d62"/>
+  <rect x="22" y="30" width="20" height="5" fill="#ffffff"/>
+  <rect x="21" y="43" width="22" height="5" fill="#ffffff"/>
+  <rect x="14" y="56" width="36" height="4" rx="2" fill="#0b3d62"/>
+</svg>
