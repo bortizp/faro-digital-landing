@@ -38,8 +38,8 @@
           <h1 id="titulo-inicio">El Faro Digital</h1>
           <p class="hero__propuesta">
             Noticias verificadas, al instante y disponibles cuando más importan.
-            Iluminamos la actualidad con periodismo riguroso, cobertura en vivo
-            y contexto para entender lo que pasa.
+            Cobertura en vivo, análisis y un sitio preparado para seguirte
+            incluso en los días de mayor demanda informativa.
           </p>
           <div class="hero__acciones">
             <a class="boton" href="#servicios">Conoce lo que ofrecemos</a>
@@ -54,69 +54,49 @@
           <h2 id="titulo-servicios">Servicios</h2>
           <ul class="tarjetas">
             <li class="tarjeta">
-              <h3>Noticias de última hora</h3>
+              <h3>Cobertura en tiempo real</h3>
               <p>
-                Cobertura en tiempo real de los hechos que marcan el día, con
-                actualizaciones a medida que se confirma la información.
+                Seguimos los hechos del día a medida que ocurren y
+                actualizamos cada nota cuando la información se confirma.
               </p>
             </li>
             <li class="tarjeta">
-              <h3>Reportajes y análisis</h3>
+              <h3>Alertas de última hora</h3>
               <p>
-                Investigaciones en profundidad y columnas de análisis para
-                entender el contexto detrás de cada noticia.
+                Avisos breves cuando ocurre algo importante, para que te
+                enteres a tiempo sin tener que buscar.
               </p>
             </li>
             <li class="tarjeta">
-              <h3>Boletín diario</h3>
+              <h3>Boletín por correo</h3>
               <p>
-                Un resumen de lo más importante del día, directo en tu correo,
-                para informarte en pocos minutos.
+                Un resumen de lo esencial del día, claro y corto, para
+                informarte en pocos minutos.
               </p>
             </li>
             <li class="tarjeta">
-              <h3>Publicidad para marcas</h3>
+              <h3>Archivo y reportajes</h3>
               <p>
-                Espacios publicitarios y contenido patrocinado claramente
-                identificado para llegar a nuestra audiencia.
+                Reportajes, análisis y un archivo de noticias para revisar el
+                contexto detrás de cada tema.
               </p>
             </li>
           </ul>
         </div>
       </section>
 
-      <!-- Sección 3: contacto (formulario sin backend: abre el cliente de correo) -->
+      <!-- Sección 3: contacto (solo enlace de correo; sin formulario) -->
       <section id="contacto" class="seccion seccion--alterna" aria-labelledby="titulo-contacto">
         <div class="contenedor contacto">
-          <div>
-            <h2 id="titulo-contacto">Contacto</h2>
-            <p>
-              ¿Tienes una denuncia, una corrección o quieres publicitar con
-              nosotros? Escríbenos a
-              <a id="email-contacto" href="mailto:contacto@elfarodigital.cl">contacto@elfarodigital.cl</a>.
-            </p>
-          </div>
-
-          <form
-            class="formulario"
-            action="mailto:contacto@elfarodigital.cl"
-            method="post"
-            enctype="text/plain"
-          >
-            <label for="nombre">Nombre</label>
-            <input id="nombre" name="nombre" type="text" autocomplete="name" required />
-
-            <label for="correo">Correo electrónico</label>
-            <input id="correo" name="correo" type="email" autocomplete="email" required />
-
-            <label for="mensaje">Mensaje</label>
-            <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
-
-            <button class="boton" type="submit">Enviar mensaje</button>
-            <p class="formulario__nota">
-              Al enviar se abrirá tu aplicación de correo; este sitio no guarda datos.
-            </p>
-          </form>
+          <h2 id="titulo-contacto">Contacto</h2>
+          <p>
+            ¿Tienes una denuncia, una corrección o quieres publicitar con
+            nosotros? Escríbenos a
+            <a id="email-contacto" href="mailto:contacto@elfarodigital.cl">contacto@elfarodigital.cl</a>.
+          </p>
+          <p class="contacto__nota">
+            Respondemos por correo, de lunes a viernes en horario de oficina.
+          </p>
         </div>
       </section>
     </main>
