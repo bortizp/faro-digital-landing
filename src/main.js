@@ -4,4 +4,4 @@ import { renderVersion } from './version.js';
 
 // La versión ya viene escrita en el HTML desde el build; esto la vuelve a
 // fijar desde import.meta.env para que ambas fuentes coincidan siempre.
-renderVersion(document)
+renderVersion(document);
