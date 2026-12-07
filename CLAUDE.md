@@ -106,7 +106,7 @@ Antes de declarar una tarea terminada, corre **lint + test + build** (y `docker 
 10. CI corre en cada PR: `npm ci` → lint → tests → `npm audit --audit-level=high` → `docker build` (→ trivy opcional). Cada etapa debe poder **fallar** y bloquear el merge.
 11. CD corre solo en push a `main`: build → deploy → **verificación con `curl -f`** a la URL de producción.
 12. El pipeline completo debe durar **< 5 min**. Usa caché de npm y de Docker (buildx/GHA cache) cuando ayude.
-13. Fija versiones de actions (`actions/checkout@v4`, etc.). Permisos mínimos en workflows (`permissions:` explícito, por defecto `contents: read`).
+13. Fija TODAS las actions por **SHA completo de commit (40 caracteres)** con la versión en un comentario (`uses: actions/checkout@<sha40> # v4.x.y`), nunca solo por tag: los tags se pueden reescribir (ataque a trivy-action, marzo 2026). Si no puedes verificar un SHA con certeza, no lo inventes: detente y repórtalo. Permisos mínimos en workflows (`permissions:` explícito, por defecto `contents: read`).
 13b. Vercel: el deploy lo hace **solo** `cd.yml`. Credenciales únicamente como `${{ secrets.VERCEL_TOKEN }}`, `${{ secrets.VERCEL_ORG_ID }}`, `${{ secrets.VERCEL_PROJECT_ID }}`. **Nunca** commitear la carpeta `.vercel/` (va en `.gitignore` y `.dockerignore`). Nunca imprimir el token en logs. No usar AWS ni otro proveedor sin que el grupo lo decida.
 
 ### Docker (criterio C2: cada práctica que falta baja un nivel)
