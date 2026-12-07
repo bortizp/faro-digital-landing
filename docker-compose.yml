@@ -1,0 +1,19 @@
+# Levanta la landing con un solo comando:
+#   docker compose up --build
+# y queda disponible en http://localhost:8080
+#
+# Para mostrar otra versión en el footer:
+#   VITE_APP_VERSION=mi-version docker compose up --build
+
+services:
+  landing:
+    build:
+      context: .
+      args:
+        # Si no se define la variable en el entorno, el footer muestra "local".
+        VITE_APP_VERSION: ${VITE_APP_VERSION:-local}
+    image: faro-landing:local
+    ports:
+      # puerto_del_host:puerto_del_contenedor (nginx no root escucha en 8080)
+      - "8080:8080"
+    restart: unless-stopped
