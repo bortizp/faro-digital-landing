@@ -1,127 +1,210 @@
-# El Faro Digital · Landing
+# El Faro Digital · Landing en producción
 
-Landing page de **El Faro Digital**, diario en línea, llevada a producción con **Docker** y **CI/CD en GitHub Actions**.
+[![CI](https://github.com/bortizp/faro-digital-landing/actions/workflows/ci.yml/badge.svg)](https://github.com/bortizp/faro-digital-landing/actions/workflows/ci.yml)
+[![CD](https://github.com/bortizp/faro-digital-landing/actions/workflows/cd.yml/badge.svg)](https://github.com/bortizp/faro-digital-landing/actions/workflows/cd.yml)
 
-Proyecto de la Evaluación 2 de **INFO8002 Computación en la Nube** (UTEM), Grupo 10.
+Landing de **El Faro Digital**, llevada a producción con Docker y un pipeline CI/CD en GitHub Actions. Cada cambio pasa por pull request, checks automáticos y aprobación antes de desplegarse solo en Vercel. Proyecto de la Evaluación 2 de INFO8002 (UTEM).
 
-- Landing estática hecha con **Vite** (HTML + CSS + JavaScript, sin framework).
-- El footer muestra la **versión desplegada** (`Versión: <sha>`), inyectada en tiempo de build desde la variable `VITE_APP_VERSION`. Si no se define, muestra `dev`.
-- Calidad: **ESLint**, **Vitest** (con jsdom) y `npm audit`.
-- Contenedor **multi-stage**: compila con Node 22 y sirve solo los estáticos con **nginx sin root** en el puerto 8080.
+## URL de producción
 
----
+https://faro-digital-landing.vercel.app <!-- CONFIRMAR URL -->
 
-## Requisitos
+## La empresa
 
-| Herramienta | Versión |
-|---|---|
-| Node.js | 22 o superior (`engines` en `package.json`) |
-| npm | el que trae Node 22 (se usa `package-lock.json`) |
-| Docker + Docker Compose v2 | para levantar la imagen local |
+**El Faro Digital** es un diario en línea con unas **1 M de visitas al mes**, con **picos impredecibles** de tráfico cuando ocurren noticias. Presupuesto mensual de referencia: **1.000** (se asume USD).
 
----
+La landing presenta la propuesta de valor y cuatro servicios: cobertura en tiempo real, alertas de última hora, boletín por correo, y archivo y reportajes. El contacto es un enlace de correo, sin formulario (así no hay nada que pueda fallar en la demo).
 
 ## Cómo ejecutar
 
-### Opción 1: con Docker (un solo comando)
+**Requisitos:** Docker con Compose, o Node.js 22 o superior (`engines` de `package.json`) y npm.
+
+Con Docker (un solo comando):
 
 ```bash
 docker compose up --build
+# abrir http://localhost:8080
 ```
 
-Abre <http://localhost:8080>. El footer mostrará `Versión: local`.
-
-Para mostrar otra versión:
+Con npm:
 
 ```bash
-VITE_APP_VERSION=mi-version docker compose up --build
+npm ci
+npm run dev        # desarrollo
+npm run build      # build de producción
+npm run preview    # sirve el build localmente
 ```
-
-Sin Compose, con Docker directo:
-
-```bash
-docker build -t faro-landing --build-arg VITE_APP_VERSION=prueba .
-docker run --rm -p 8080:8080 faro-landing
-```
-
-### Opción 2: con npm (desarrollo)
-
-```bash
-npm ci        # instala dependencias exactas del lockfile
-npm run dev   # servidor de desarrollo con recarga en caliente
-```
-
----
 
 ## Scripts disponibles
 
 | Script | Qué hace |
-|---|---|
-| `npm run dev` | Servidor de desarrollo de Vite |
-| `npm run build` | Genera los estáticos en `dist/` (usa `VITE_APP_VERSION` si existe) |
-| `npm run preview` | Sirve `dist/` localmente para revisarlo |
-| `npm run lint` | ESLint; falla con cualquier error o warning |
-| `npm test` | Ejecuta las pruebas una vez (`vitest run`) |
-| `npm run test:watch` | Pruebas en modo observador |
-| `npm run audit` | `npm audit --audit-level=high`: falla con vulnerabilidades altas o críticas |
-
-Verificación completa local:
-
-```bash
-npm ci && npm run lint && npm test && npm run audit && npm run build
-```
-
----
-
-## Estructura
-
-```
-├── index.html            # landing: #inicio, #servicios, #contacto y footer con #app-version
-├── src/
-│   ├── main.js           # punto de entrada: carga estilos y escribe la versión
-│   ├── version.js        # lógica de versión (getAppVersion, renderVersion, ...)
-│   └── style.css
-├── public/favicon.svg
-├── tests/                # pruebas Vitest
-├── vite.config.js        # build + plugin que inyecta la versión en el HTML + config de Vitest
-├── eslint.config.js
-├── Dockerfile            # multi-stage: node:22-alpine → nginx-unprivileged (no root)
-├── .dockerignore
-├── docker-compose.yml
-└── docs/                 # contexto de la evaluación, arquitectura e informes
-```
-
-### Cómo llega la versión al footer
-
-1. Se define `VITE_APP_VERSION` (en CI/CD será el SHA corto del commit; en Docker llega como `--build-arg`).
-2. Durante `npm run build`, un plugin de `vite.config.js` reemplaza el marcador `__APP_VERSION__` de `index.html` por esa versión. Así queda escrita en el HTML y se puede verificar con `curl`, sin ejecutar JavaScript.
-3. En el navegador, `src/main.js` llama a `renderVersion()`, que vuelve a escribir la misma versión desde `import.meta.env`.
-
----
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo (Vite) |
+| `npm run build` | Build estático en `dist/` |
+| `npm run preview` | Previsualiza el build |
+| `npm run lint` | ESLint (`--max-warnings=0`: un warning también falla) |
+| `npm test` | Pruebas con Vitest |
+| `npm run test:watch` | Vitest en modo observación |
+| `npm run audit` | `npm audit --audit-level=high` |
 
 ## Pipeline CI/CD
 
-> **Pendiente (Paso 3).** Acá irá el diagrama y la explicación de los workflows `ci.yml` (en cada PR: `npm ci` → lint → tests → audit → docker build) y `cd.yml` (en push a `main`: deploy a Vercel → verificación con `curl -f`).
+```mermaid
+flowchart LR
+  A["develop / feature/*"] --> B[Pull request a main]
+  B --> C{CI}
+  C --> C1[Lint ESLint]
+  C --> C2[Tests Vitest]
+  C --> C3[Auditoría npm audit]
+  C --> C4[Docker build + Trivy]
+  C1 & C2 & C3 & C4 --> D[Aprobación de otro integrante]
+  D --> E[Merge a main]
+  E --> F[CD: vercel pull, build, deploy --prod]
+  F --> G["Verificación curl -fsS + SHA"]
+  G --> H[Producción con HTTPS]
+```
 
----
+### CI (`.github/workflows/ci.yml`)
 
-## URL de producción
+Se ejecuta en cada pull request a `main` y `develop`. Los 4 jobs corren en paralelo y son checks requeridos en `main`: uno en rojo bloquea el merge. Las actions están fijadas por SHA.
 
-> **Pendiente.** Se completará cuando el CD despliegue en Vercel: `https://<proyecto>.vercel.app`
+| Job | Qué hace | Qué lo hace fallar |
+| --- | --- | --- |
+| Lint (ESLint) | `npm run lint` | Errores de estilo o código sin usar |
+| Tests (Vitest) | `npm test` | Una prueba que no pasa |
+| Auditoría (npm audit) | `npm audit --audit-level=high` | Dependencia con vulnerabilidad alta o crítica |
+| Docker build + Trivy | Construye la imagen con la versión del commit, la arranca, hace `curl -f` al contenedor y escanea con Trivy (HIGH/CRITICAL) | Build roto, contenedor que no responde o vulnerabilidad HIGH/CRITICAL |
 
----
+### CD (`.github/workflows/cd.yml`)
+
+Se ejecuta en cada push a `main` (es decir, al hacer merge):
+
+1. `vercel pull`
+2. `vercel build` con `VITE_APP_VERSION` = SHA corto del commit
+3. `vercel deploy --prebuilt --prod`
+4. Verificación con `curl -fsS` a la URL de producción, comprobando que el HTML contiene el SHA
+
+La verificación reintenta hasta 18 veces (cada 5 s) mientras el despliegue se propaga. Falla si `PROD_URL` está vacía, si la URL no responde o si la página no muestra la versión nueva. El workflow también puede lanzarse a mano (`workflow_dispatch`) y deja un resumen con la URL y la versión.
+
+El despliegue usa un entorno `production` de GitHub, la CLI de Vercel con versión fija y un solo despliegue a la vez (`concurrency`), para que dos merges seguidos no se pisen.
+
+[`vercel.json`](vercel.json) desactiva el despliegue automático de Vercel desde Git (`deploymentEnabled: false`): **solo GitHub Actions publica**, así nada llega a producción sin pasar por el CI. También define las cabeceras de seguridad (`nosniff`, `X-Frame-Options`, `Referrer-Policy`) y la caché: los archivos de `/assets/` son inmutables un año y el HTML siempre se revalida.
+
+<!-- CONFIRMAR la tabla de CI contra .github/workflows/ci.yml cuando esté en develop (el CD ya está contrastado con ci/deploy-vercel) -->
+
+## Flujo de ramas y protección de `main`
+
+- Se trabaja en `develop` y `feature/*`; nunca se hace push directo a `main`.
+- `main` está protegida por un ruleset: PR obligatorio, 1 aprobación de otro integrante y los 4 checks de CI en verde.
+- Guía completa del equipo: [docs/GUIA_EQUIPO_GIT.md](docs/GUIA_EQUIPO_GIT.md).
+
+## Contenedor Docker
+
+| Buena práctica | Cómo se cumple |
+| --- | --- |
+| Multi-stage | Dos etapas: `build` (`node:22-alpine`, compila con Vite) y `runtime` (`nginxinc/nginx-unprivileged:alpine`, solo nginx + estáticos). Node, `node_modules` y el código fuente no llegan a la imagen final |
+| Usuario no root | `USER 101` (`nginx`), escuchando en el puerto 8080 (un usuario no root no puede abrir puertos menores a 1024) |
+| `.dockerignore` | Deja fuera lo que no hace falta para compilar: `node_modules`, `.git`, `.env*`, pruebas, documentación, etc. |
+| Imagen liviana | 62,2 MB, prácticamente el tamaño de la base (los estáticos suman unos 10 KB). Medido con Podman en la tarea del esqueleto, ver [informe](docs/informes/2026-12-06_esqueleto-base.md) |
+| Un solo comando | `docker compose up --build` |
+
+Además incluye un `HEALTHCHECK` (cada 30 s pide la página con `wget`; tras 3 fallos el contenedor queda `unhealthy`). El orden de las instrucciones aprovecha la caché de capas: primero se copian los manifiestos y se corre `npm ci`, y la versión (`ARG VITE_APP_VERSION`) se declara después para que cambiarla no invalide la caché de dependencias.
+
+## Versión visible
+
+El CD calcula los 7 primeros caracteres del SHA del commit y los pasa al build como `VITE_APP_VERSION`; Vite los inyecta y se ven en el pie de página (`Versión: <sha>`). En Docker la versión entra con `--build-arg VITE_APP_VERSION=...` (por defecto vale `dev`). Tras cada despliegue, el CD comprueba que el HTML de producción contiene ese SHA. Para probarlo en local:
+
+```bash
+VITE_APP_VERSION=abc1234 npm run build && grep abc1234 dist/index.html
+```
+
+## Secretos y variables
+
+Solo se listan nombres, nunca valores. Viven en *Settings → Secrets and variables → Actions* del repositorio.
+
+| Tipo | Nombre | Uso |
+| --- | --- | --- |
+| Secret | `VERCEL_TOKEN` | Autenticación del CLI de Vercel |
+| Secret | `VERCEL_ORG_ID` | Organización de Vercel |
+| Secret | `VERCEL_PROJECT_ID` | Proyecto de Vercel |
+| Variable | `PROD_URL` | URL de producción para la verificación |
 
 ## Arquitectura y relación con la Evaluación 1
 
-> **Pendiente de completar.** Resumen y justificación de diferencias en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+Resumen de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El diseño parte de que El Faro Digital tiene tráfico de lectura, muy cacheable, con **picos impredecibles por noticias**, y un presupuesto de 1.000 al mes (se asume USD). Principio rector: todo lo que se pueda servir desde el borde (CDN) se sirve desde el borde, y el origen solo atiende lo que no se puede cachear.
 
----
+Arquitectura objetivo (visión completa, Evaluación 1):
+
+```mermaid
+flowchart LR
+  U[Lectores] -->|HTTPS| CDN[CDN / Edge]
+  CDN --> EST[(Estáticos y media)]
+  CDN --> APP[Contenedores CMS / API autoescalables]
+  APP --> CACHE[(Caché en memoria)]
+  APP --> DB[(Base de datos administrada)]
+  MON[Monitoreo y costo] -.-> APP
+  GH[GitHub Actions] -->|imagen Docker| REG[(Registro de imágenes)]
+  REG --> APP
+  GH -->|build estático| EST
+```
+
+En la Evaluación 2 se implementa la **capa CDN / Edge + estáticos**, que es donde vive la landing, con Vercel y despliegue solo desde GitHub Actions.
+
+| En la arquitectura completa | En la Evaluación 2 | Por qué |
+| --- | --- | --- |
+| CDN + almacenamiento de estáticos | Vercel cumple ambos roles | Alcance y tiempo: es la capa donde vive una landing |
+| Dominio propio | URL `*.vercel.app` | Costo; no aporta a la pauta |
+| Contenedores CMS/API autoescalables | No se despliegan: el contenedor se construye, escanea y valida en CI y corre en local | La landing es estática; servirla desde un contenedor sería más lento y caro para el mismo resultado. El Dockerfile demuestra que el artefacto está listo para esa capa |
+| Caché en memoria y base de datos | No aplica | La landing no tiene datos dinámicos |
+| Monitoreo y alertas | Verificación posterior al despliegue con `curl -f` | Alcance de la evaluación |
+
+**Por qué Vercel (y no AWS ni Render):** la arquitectura pone una CDN delante de los estáticos para absorber los picos, y Vercel *es* esa capa, administrada, gratuita y lista en unos 15 minutos (AWS S3 + CloudFront habría tomado cerca de una hora entre bucket, CDN, IAM y alerta de presupuesto; Render construye la imagen en cada despliegue y su plan gratuito duerme el servicio, lo que alarga la demo). Así el equipo concentra el tiempo en lo que evalúa la pauta: CI/CD, Docker y la demostración. El repositorio no se conecta a la integración Git de Vercel, para que no haya despliegues duplicados fuera del pipeline.
+
+## Costo
+
+Actual: **$0** (Vercel Hobby + GitHub Actions en repositorio público). Cualquier estimación de costo al escalar debe validarse con la calculadora oficial del proveedor.
+
+## Qué mejoraríamos
+
+1. Dominio propio con HTTPS.
+2. Publicar la imagen Docker en un registro (por ejemplo, GitHub Container Registry) y desplegarla en una plataforma de contenedores para el CMS real.
+3. Despliegues de previsualización por cada pull request.
+4. Monitoreo de disponibilidad y alertas.
+5. Firewall de aplicaciones y limitación de tasa (rate limiting) en el borde ante bots y picos maliciosos.
+6. Pruebas de extremo a extremo (por ejemplo, Playwright) contra la previsualización antes del merge.
 
 ## Uso de IA
 
-Este proyecto usa **Claude** (Anthropic) como herramienta de apoyo, siempre **supervisado por el equipo**:
+Se usó **Claude**: el chat como planificador e investigador, y **Claude Code** como implementador. El trabajo fue supervisado por el equipo; cada integrante revisó su parte y puede explicarla. Los informes están en [docs/informes/](docs/informes/).
 
-- **Chat de Claude**: planificación, investigación y redacción de las instrucciones de cada tarea.
-- **Claude Code**: implementación de tareas concretas en el repositorio (por ejemplo, el esqueleto base: landing, pruebas, ESLint y Docker).
+## Equipo
 
-Cada tarea de Claude Code queda documentada con un informe en [`docs/informes/`](docs/informes/). El equipo revisa todos los cambios mediante Pull Requests antes de integrarlos, y todos los integrantes deben poder explicar el pipeline y el Dockerfile.
+Grupo 10 · INFO8002 · UTEM. Repositorio: https://github.com/bortizp/faro-digital-landing
+
+| Integrante | Rol | Nombre |
+| --- | --- | --- |
+| 1 | Integración y repositorio | <!-- COMPLETAR NOMBRE --> |
+| 2 | CI | <!-- COMPLETAR NOMBRE --> |
+| 3 | CD | <!-- COMPLETAR NOMBRE --> |
+| 4 | Landing | <!-- COMPLETAR NOMBRE --> |
+| 5 | Documentación | <!-- COMPLETAR NOMBRE --> |
+
+## Estructura del repositorio
+
+```text
+.
+├── .github/workflows/   # ci.yml y cd.yml
+├── docs/                # arquitectura, guía de equipo, tareas, demo e informes
+├── public/              # favicon
+├── src/                 # código y estilos de la landing
+├── tests/               # pruebas (Vitest + jsdom)
+├── index.html           # landing
+├── vercel.json          # cabeceras y caché
+├── Dockerfile
+├── docker-compose.yml
+├── eslint.config.js
+├── vite.config.js
+└── package.json
+```
+
+La guía para el cambio de la demo está en [docs/DEMO_CAMBIO_DUMMY.md](docs/DEMO_CAMBIO_DUMMY.md).
