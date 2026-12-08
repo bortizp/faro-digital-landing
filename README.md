@@ -66,14 +66,14 @@ flowchart LR
 
 ### CI (`.github/workflows/ci.yml`)
 
-Se ejecuta en cada pull request a `main` y `develop`. Los 4 jobs corren en paralelo y son checks requeridos en `main`: uno en rojo bloquea el merge. Las actions están fijadas por SHA.
+Se ejecuta en cada pull request a `main` y `develop` (y a mano con `workflow_dispatch`). Los 4 jobs corren en paralelo y son checks requeridos en `main`: uno en rojo bloquea el merge. Las actions están fijadas por SHA.
 
 | Job | Qué hace | Qué lo hace fallar |
 | --- | --- | --- |
-| Lint (ESLint) | `npm run lint` | Errores de estilo o código sin usar |
+| Lint (ESLint) | `npm run lint` | Cualquier error o warning de ESLint: reglas recomendadas más `no-unused-vars`, `no-var`, `prefer-const` y `eqeqeq` |
 | Tests (Vitest) | `npm test` | Una prueba que no pasa |
 | Auditoría (npm audit) | `npm audit --audit-level=high` | Dependencia con vulnerabilidad alta o crítica |
-| Docker build + Trivy | Construye la imagen con la versión del commit, la arranca, hace `curl -f` al contenedor y escanea con Trivy (HIGH/CRITICAL) | Build roto, contenedor que no responde o vulnerabilidad HIGH/CRITICAL |
+| Docker build + Trivy | Construye la imagen con la versión del commit, la arranca, hace `curl -f` al contenedor, comprueba que el HTML trae esa versión y escanea con Trivy (HIGH/CRITICAL) | Build roto, contenedor que no responde, HTML sin la versión o vulnerabilidad HIGH/CRITICAL que ya tenga parche (`ignore-unfixed`) |
 
 ### CD (`.github/workflows/cd.yml`)
 
@@ -88,9 +88,7 @@ La verificación reintenta hasta 18 veces (cada 5 s) mientras el despliegue se p
 
 El despliegue usa un entorno `production` de GitHub, la CLI de Vercel con versión fija y un solo despliegue a la vez (`concurrency`), para que dos merges seguidos no se pisen.
 
-[`vercel.json`](vercel.json) desactiva el despliegue automático de Vercel desde Git (`deploymentEnabled: false`): **solo GitHub Actions publica**, así nada llega a producción sin pasar por el CI. También define las cabeceras de seguridad (`nosniff`, `X-Frame-Options`, `Referrer-Policy`) y la caché: los archivos de `/assets/` son inmutables un año y el HTML siempre se revalida.
-
-<!-- CONFIRMAR la tabla de CI contra .github/workflows/ci.yml cuando esté en develop (el CD ya está contrastado con ci/deploy-vercel) -->
+[`vercel.json`](vercel.json) desactiva el despliegue automático de Vercel desde Git (`deploymentEnabled: false`): **solo GitHub Actions publica**, mediante el workflow de CD. También define las cabeceras de seguridad (`nosniff`, `X-Frame-Options`, `Referrer-Policy`) y la caché: los archivos de `/assets/` son inmutables un año y el HTML siempre se revalida.
 
 ## Flujo de ramas y protección de `main`
 
