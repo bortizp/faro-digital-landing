@@ -183,11 +183,11 @@ Grupo 10 · INFO8002 · UTEM. Repositorio: https://github.com/bortizp/faro-digit
 
 | Integrante | Rol | Nombre |
 | --- | --- | --- |
-| 1 | Integración y repositorio | <!-- COMPLETAR NOMBRE --> |
-| 2 | CI | <!-- COMPLETAR NOMBRE --> |
-| 3 | CD | <!-- COMPLETAR NOMBRE --> |
-| 4 | Landing | <!-- COMPLETAR NOMBRE --> |
-| 5 | Documentación | <!-- COMPLETAR NOMBRE --> |
+| 1 | Integración y repositorio | Bastian Ortiz ([@bortizp](https://github.com/bortizp)) |
+| 2 | CI | Juan Brevis ([@Juanchi4758](https://github.com/Juanchi4758)) |
+| 3 | CD | Lukas Caballero ([@lcaballero-max](https://github.com/lcaballero-max)) |
+| 4 | Landing | Daniel Gana ([@elpapudel04](https://github.com/elpapudel04)) |
+| 5 | Documentación | Damián Méndez ([@DamianMendez-ux](https://github.com/DamianMendez-ux)) |
 
 ## Estructura del repositorio
 
