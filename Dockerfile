@@ -44,6 +44,16 @@ RUN npm run build
 # Esta etapa NO tiene Node, node_modules ni código fuente: solo nginx + dist.
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 
+# Parches de seguridad del sistema operativo. La imagen base puede quedar
+# atrasada respecto de los paquetes corregidos de Alpine (Trivy detectó
+# vulnerabilidades HIGH/CRITICAL corregibles en brotli, busybox, curl, openssl,
+# expat, libxml2, libxslt, musl y zlib). "apk upgrade" instala esas versiones
+# corregidas. Instalar paquetes requiere root, así que se sube a root SOLO
+# para este paso y más abajo se vuelve al usuario no root (USER 101).
+# --no-cache: no deja el índice de paquetes dentro de la imagen (más liviana).
+USER root
+RUN apk upgrade --no-cache
+
 # Copia desde la etapa "build" únicamente el resultado compilado a la carpeta
 # que nginx sirve por defecto. Los archivos quedan de root y solo lectura
 # para el usuario de nginx (no los puede modificar en ejecución).
