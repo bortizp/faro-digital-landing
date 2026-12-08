@@ -214,45 +214,24 @@ a {
   color: var(--texto-suave);
 }
 
-/* Contacto */
+/* Contacto: solo texto y enlace de correo (sin formulario) */
 .contacto {
-  display: grid;
-  gap: 2rem;
+  max-width: 60ch;
 }
 
-@media (min-width: 768px) {
-  .contacto {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.formulario {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.formulario input,
-.formulario textarea {
-  width: 100%;
-  margin-bottom: 0.6rem;
-  padding: 0.6rem;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  font: inherit;
-}
-
-.formulario label {
-  font-weight: 600;
-}
-
-.formulario .boton {
-  justify-self: start;
-}
-
-.formulario__nota {
-  margin: 0;
-  font-size: 0.9rem;
+.contacto__nota {
   color: var(--texto-suave);
+}
+
+/* Banner de la demo: NO se usa hasta que se pegue el snippet de
+   docs/DEMO_CAMBIO_DUMMY.md en index.html (justo después de <body>). */
+.banner-demo {
+  padding: 0.75rem 1rem;
+  background: var(--ambar);
+  color: var(--texto);
+  border-bottom: 4px solid var(--azul-oscuro);
+  text-align: center;
+  font-weight: 700;
 }
 
 /* Footer */
