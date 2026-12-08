@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar estilo
+        run: npm run lint
+
+  test:
+    name: Tests (Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+  audit:
+    name: Auditoría (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Auditar dependencias
+        run: npm run audit
+
+  docker:
+    name: Docker build + Trivy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Calcular la versión corta
+        id: version
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR_HEAD_SHA" ]; then
+            VERSION="${PR_HEAD_SHA:0:7}"
+          else
+            VERSION="${GITHUB_SHA:0:7}"
+          fi
+          echo "short=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Construir la imagen Docker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          load: true
+          tags: faro-landing:ci
+          build-args: |
+            VITE_APP_VERSION=${{ steps.version.outputs.short }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Comprobar que el contenedor sirve la versión
+        env:
+          APP_VERSION: ${{ steps.version.outputs.short }}
+        run: |
+          docker run --detach --name faro-ci --publish 8080:8080 faro-landing:ci
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --output /tmp/faro-index.html http://localhost:8080/; then
+              break
+            fi
+
+            if [ "$attempt" -eq 30 ]; then
+              docker logs faro-ci
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          if ! grep --fixed-strings --quiet "$APP_VERSION" /tmp/faro-index.html; then
+            cat /tmp/faro-index.html
+            echo "El HTML no contiene la versión esperada: $APP_VERSION"
+            exit 1
+          fi
+
+      - name: Detener y retirar el contenedor
+        if: always()
+        run: |
+          if docker container inspect faro-ci >/dev/null 2>&1; then
+            docker rm --force faro-ci
+          fi
+
+      - name: Escanear la imagen con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: faro-landing:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          version: v0.77.0
