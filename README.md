@@ -7,7 +7,7 @@ Landing de **El Faro Digital**, llevada a producción con Docker y un pipeline C
 
 ## URL de producción
 
-https://faro-digital-landing.vercel.app <!-- CONFIRMAR URL -->
+https://faro-digital-landing.vercel.app
 
 ## La empresa
 
