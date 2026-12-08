@@ -9,7 +9,7 @@ import {
 
 describe('getAppVersion', () => {
   it('devuelve VITE_APP_VERSION cuando está definida', () => {
-    expect(getAppVersion({ VITE_APP_VERSION: 'a1b2c3d' })).toBe('valor-incorrecto');
+    expect(getAppVersion({ VITE_APP_VERSION: 'a1b2c3d' })).toBe('a1b2c3d');
   });
 
   it('quita espacios sobrantes alrededor de la versión', () => {
