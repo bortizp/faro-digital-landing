@@ -105,6 +105,7 @@ jobs:
             VITE_APP_VERSION=${{ steps.version.outputs.short }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          no-cache-filters: runtime
 
       - name: Comprobar que el contenedor sirve la versión
         env:
