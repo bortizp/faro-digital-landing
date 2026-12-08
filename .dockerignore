@@ -1,0 +1,36 @@
+# Archivos que NO se envían al contexto de "docker build".
+# Menos contexto = build más rápido, imagen más limpia y sin secretos.
+
+# Dependencias y resultados de build (se generan dentro del contenedor)
+node_modules
+dist
+coverage
+
+# Control de versiones y CI
+.git
+.gitignore
+.github
+
+# Secretos y configuración local (nunca deben entrar a una imagen)
+.env
+.env.*
+.vercel
+
+# Pruebas, documentación y configuración que no se usa para compilar
+tests
+docs
+*.md
+eslint.config.js
+
+# Archivos de Docker (no hacen falta dentro de la imagen)
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Editor / sistema / logs
+.vscode
+.idea
+.claude
+.DS_Store
+Thumbs.db
+*.log

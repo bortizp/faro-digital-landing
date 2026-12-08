@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="El Faro Digital: diario en línea con noticias verificadas, cobertura en vivo y análisis para entender lo que pasa."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>El Faro Digital · Diario en línea</title>
+  </head>
+  <body>
+    <!-- Enlace para saltar la navegación (accesibilidad con teclado) -->
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="cabecera">
+      <div class="contenedor cabecera__fila">
+        <a class="marca" href="#inicio" aria-label="El Faro Digital, ir al inicio">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <span>El Faro Digital</span>
+        </a>
+        <nav aria-label="Navegación principal">
+          <ul class="menu">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#servicios">Servicios</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <!-- Sección 1: nombre + propuesta de valor -->
+      <section id="inicio" class="hero" aria-labelledby="titulo-inicio">
+        <div class="contenedor">
+          <p class="hero__antetitulo">Diario en línea</p>
+          <h1 id="titulo-inicio">El Faro Digital</h1>
+          <p class="hero__propuesta">
+            Noticias verificadas, al instante y disponibles cuando más importan.
+            Cobertura en vivo, análisis y un sitio preparado para seguirte
+            incluso en los días de mayor demanda informativa.
+          </p>
+          <div class="hero__acciones">
+            <a class="boton" href="#servicios">Conoce lo que ofrecemos</a>
+            <a class="boton boton--secundario" href="#contacto">Escríbenos</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 2: servicios -->
+      <section id="servicios" class="seccion" aria-labelledby="titulo-servicios">
+        <div class="contenedor">
+          <h2 id="titulo-servicios">Servicios</h2>
+          <ul class="tarjetas">
+            <li class="tarjeta">
+              <h3>Cobertura en tiempo real</h3>
+              <p>
+                Seguimos los hechos del día a medida que ocurren y
+                actualizamos cada nota cuando la información se confirma.
+              </p>
+            </li>
+            <li class="tarjeta">
+              <h3>Alertas de última hora</h3>
+              <p>
+                Avisos breves cuando ocurre algo importante, para que te
+                enteres a tiempo sin tener que buscar.
+              </p>
+            </li>
+            <li class="tarjeta">
+              <h3>Boletín por correo</h3>
+              <p>
+                Un resumen de lo esencial del día, claro y corto, para
+                informarte en pocos minutos.
+              </p>
+            </li>
+            <li class="tarjeta">
+              <h3>Archivo y reportajes</h3>
+              <p>
+                Reportajes, análisis y un archivo de noticias para revisar el
+                contexto detrás de cada tema.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Sección 3: contacto (solo enlace de correo; sin formulario) -->
+      <section id="contacto" class="seccion seccion--alterna" aria-labelledby="titulo-contacto">
+        <div class="contenedor contacto">
+          <h2 id="titulo-contacto">Contacto</h2>
+          <p>
+            ¿Tienes una denuncia, una corrección o quieres publicitar con
+            nosotros? Escríbenos a
+            <a id="email-contacto" href="mailto:contacto@elfarodigital.cl">contacto@elfarodigital.cl</a>.
+          </p>
+          <p class="contacto__nota">
+            Respondemos por correo, de lunes a viernes en horario de oficina.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__fila">
+        <p>El Faro Digital · Proyecto académico INFO8002 (UTEM) · Grupo 10</p>
+        <!-- El marcador de versión se reemplaza en el build (ver vite.config.js) -->
+        <p>Versión: <span id="app-version">__APP_VERSION__</span></p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
