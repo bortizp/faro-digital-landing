@@ -103,7 +103,7 @@ El despliegue usa un entorno `production` de GitHub, la CLI de Vercel con versi�
 | Multi-stage | Dos etapas: `build` (`node:22-alpine`, compila con Vite) y `runtime` (`nginxinc/nginx-unprivileged:alpine`, solo nginx + estáticos). Node, `node_modules` y el código fuente no llegan a la imagen final |
 | Usuario no root | `USER 101` (`nginx`), escuchando en el puerto 8080 (un usuario no root no puede abrir puertos menores a 1024) |
 | `.dockerignore` | Deja fuera lo que no hace falta para compilar: `node_modules`, `.git`, `.env*`, pruebas, documentación, etc. |
-| Imagen liviana | 62,2 MB, prácticamente el tamaño de la base (los estáticos suman unos 10 KB). Medido con Podman en la tarea del esqueleto, ver [informe](docs/informes/2026-12-06_esqueleto-base.md) |
+| Imagen liviana | 76,6 MB: la base `nginx-unprivileged:alpine` pesa 62,2 MB, la capa de parches de seguridad (`apk upgrade`, agregada para que Trivy pase) suma unos 14 MB y los estáticos unos 10 KB. Sin Node, `node_modules` ni código fuente. Medido con Podman 6.2.1 (mismo método que el [informe del esqueleto](docs/informes/2026-12-06_esqueleto-base.md)); `docker image ls` con Docker 29 reporta 114 MB porque contabiliza el tamaño de otra forma |
 | Un solo comando | `docker compose up --build` |
 
 Además incluye un `HEALTHCHECK` (cada 30 s pide la página con `wget`; tras 3 fallos el contenedor queda `unhealthy`). El orden de las instrucciones aprovecha la caché de capas: primero se copian los manifiestos y se corre `npm ci`, y la versión (`ARG VITE_APP_VERSION`) se declara después para que cambiarla no invalide la caché de dependencias.
