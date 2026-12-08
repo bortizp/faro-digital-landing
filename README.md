@@ -175,6 +175,8 @@ Actual: **$0** (Vercel Hobby + GitHub Actions en repositorio público). Cualquie
 
 Se usó **Claude**: el chat como planificador e investigador, y **Claude Code** como implementador. El trabajo fue supervisado por el equipo; cada integrante revisó su parte y puede explicarla. Los informes están en [docs/informes/](docs/informes/).
 
+Claude Code también apoyó la revisión de los pull requests: verificó cada PR contra su ficha y aplicó correcciones puntuales, siempre a cargo de un integrante humano, que es quien aprueba y hace el merge. Cada informe deja esas correcciones registradas en su sección «Intervención del revisor», con sus commits.
+
 ## Equipo
 
 Grupo 10 · INFO8002 · UTEM. Repositorio: https://github.com/bortizp/faro-digital-landing
