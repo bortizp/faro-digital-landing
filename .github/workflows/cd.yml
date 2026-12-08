@@ -1,0 +1,91 @@
+# Despliegue continuo (CD): publica la landing en Vercel cuando algo llega a main.
+# Es el ÚNICO camino a producción (vercel.json desactiva los deploys de la integración Git).
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permite lanzarlo a mano desde la pestaña Actions
+
+# Permisos mínimos: el workflow solo necesita leer el código.
+permissions:
+  contents: read
+
+# Si llegan dos merges seguidos, el segundo espera al primero (no se cancelan deploys en curso).
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy a producción (Vercel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ vars.PROD_URL }}
+    env:
+      # Identifican el proyecto en Vercel. Se leen de la caja fuerte del repo, nunca del código.
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Vercel CLI (versión fija)
+        run: npm i -g vercel@66.6.0
+
+      - name: Calcular versión corta (7 primeros caracteres del commit)
+        id: version
+        run: echo "corta=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Traer configuración del proyecto desde Vercel
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Compilar (la versión queda escrita en el HTML)
+        env:
+          VITE_APP_VERSION: ${{ steps.version.outputs.corta }}
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Publicar en producción
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Verificar que producción responde con la versión nueva
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+          VERSION: ${{ steps.version.outputs.corta }}
+        run: |
+          if [ -z "$PROD_URL" ]; then
+            echo "::error::La variable PROD_URL está vacía (Settings > Variables)."
+            exit 1
+          fi
+          # Hasta 18 intentos, uno cada 5 s (~90 s): el CDN puede tardar en actualizarse.
+          for intento in $(seq 1 18); do
+            if curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "${PROD_URL%/}/?v=${VERSION}" \
+              | grep -qF ">${VERSION}<"; then
+              echo "OK: producción responde y muestra la versión ${VERSION} (intento ${intento})."
+              exit 0
+            fi
+            echo "Intento ${intento}/18: aún no aparece la versión ${VERSION}. Reintento en 5 s..."
+            sleep 5
+          done
+          echo "::error::Tras ~90 s producción no muestra la versión ${VERSION}."
+          exit 1
+
+      - name: Resumen del despliegue
+        if: success()
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+          VERSION: ${{ steps.version.outputs.corta }}
+        run: |
+          {
+            echo "## Despliegue a producción"
+            echo "- URL: ${PROD_URL}"
+            echo "- Versión desplegada: \`${VERSION}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
