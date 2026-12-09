@@ -46,8 +46,8 @@ flowchart LR
     end
 
     subgraph PUBLICACION["Flujo de publicación"]
-        PER["Periodista"] -->|"login"| COG["Cognito"]
-        COG --> ALB["ALB"]
+        PER["Periodista"] -->|"login y publicación"| ALB["ALB"]
+        ALB -.->|"autenticación"| COG["Cognito"]
         ALB --> ECS["CMS en ECS Fargate<br/>2 tareas × 1 vCPU / 2 GiB<br/>1 por AZ, subredes privadas<br/>Auto Scaling si CPU sobre 70 %"]
         DDBS["DynamoDB Streams"] --> LREN["Lambda render"]
     end
@@ -75,7 +75,7 @@ flowchart LR
 | API Gateway + Lambda API | CloudFront deriva aquí las solicitudes dinámicas: búsqueda, comentarios y suscripción, en serverless. Costo de Lambda en la presentación: USD 3,73 (mes normal) y USD 7,28 (mes con peak) |
 | DynamoDB (on-demand, con PITR) | Datos de la API y del CMS. Modo on-demand; PITR (recuperación a un punto en el tiempo) |
 | SES | Envío del newsletter |
-| Cognito + ALB + CMS en ECS Fargate | Flujo de publicación: el periodista inicia sesión con Cognito y entra al CMS por el ALB. 2 tareas (1 vCPU y 2 GiB cada una), 1 por zona, en subredes privadas, con Auto Scaling si la CPU supera 70 %. El lector no pasa por el CMS |
+| Cognito + ALB + CMS en ECS Fargate | Flujo de publicación: el periodista entra al CMS por el ALB, y el ALB lo autentica contra Cognito. 2 tareas (1 vCPU y 2 GiB cada una), 1 por zona, en subredes privadas, con Auto Scaling si la CPU supera 70 %. El lector no pasa por el CMS |
 | DynamoDB Streams + Lambda render | Cuando el CMS guarda en DynamoDB, el stream dispara Lambda render, que genera el HTML en S3 e invalida la caché de CloudFront |
 | Red | VPC endpoints sin NAT Gateway (S3, DynamoDB, ECR, CloudWatch Logs, Secrets Manager) |
 | Transversales | KMS, Secrets Manager, IAM (mínimo privilegio, MFA), CloudWatch, CloudTrail, AWS Budgets y Cost Anomaly Detection |

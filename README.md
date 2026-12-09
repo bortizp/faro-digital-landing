@@ -146,8 +146,8 @@ flowchart LR
     end
 
     subgraph PUBLICACION["Flujo de publicación"]
-        PER["Periodista"] -->|"login"| COG["Cognito"]
-        COG --> ALB["ALB"]
+        PER["Periodista"] -->|"login y publicación"| ALB["ALB"]
+        ALB -.->|"autenticación"| COG["Cognito"]
         ALB --> ECS["CMS en ECS Fargate<br/>2 tareas × 1 vCPU / 2 GiB<br/>1 por AZ, subredes privadas<br/>Auto Scaling si CPU sobre 70 %"]
         DDBS["DynamoDB Streams"] --> LREN["Lambda render"]
     end
