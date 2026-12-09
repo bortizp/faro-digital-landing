@@ -140,7 +140,7 @@ flowchart LR
         R53 --> CF["CloudFront<br/>plan Business, caché ~80 %"]
         WAF["WAF + Shield Standard"] -.- CF
         CF -->|"sitio + imágenes"| S3[("S3<br/>sitio, imágenes y HTML")]
-        LEC -->|"búsqueda, comentarios,<br/>suscripción"| APIGW["API Gateway"]
+        CF -->|"dinámico: búsqueda,<br/>comentarios, suscripción"| APIGW["API Gateway"]
         APIGW --> LAPI["Lambda API"]
         LAPI --> SES["SES<br/>newsletter"]
     end
@@ -166,8 +166,6 @@ flowchart LR
         T3["AWS Budgets · Cost Anomaly Detection"]
     end
 ```
-
-> En la presentación, búsqueda, comentarios y suscripción "van por API Gateway"; no se detalla si API Gateway queda detrás de CloudFront, por eso el diagrama conecta esas solicitudes directo desde el lector.
 
 En la Evaluación 2 se implementa la **capa CDN / Edge + estáticos**, que es donde vive la landing, con Vercel y despliegue solo desde GitHub Actions. Vercel reemplaza la capa CloudFront + S3 de la Evaluación 1.
 

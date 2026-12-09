@@ -40,7 +40,7 @@ flowchart LR
         R53 --> CF["CloudFront<br/>plan Business, caché ~80 %"]
         WAF["WAF + Shield Standard"] -.- CF
         CF -->|"sitio + imágenes"| S3[("S3<br/>sitio, imágenes y HTML")]
-        LEC -->|"búsqueda, comentarios,<br/>suscripción"| APIGW["API Gateway"]
+        CF -->|"dinámico: búsqueda,<br/>comentarios, suscripción"| APIGW["API Gateway"]
         APIGW --> LAPI["Lambda API"]
         LAPI --> SES["SES<br/>newsletter"]
     end
@@ -67,14 +67,12 @@ flowchart LR
     end
 ```
 
-> En la presentación, búsqueda, comentarios y suscripción "van por API Gateway"; no se detalla si API Gateway queda detrás de CloudFront, por eso el diagrama conecta esas solicitudes directo desde el lector.
-
 | Capa | Qué hace / rol frente a los picos |
 |---|---|
 | Route 53 | DNS: dirige al lector hacia CloudFront |
 | CloudFront (plan Business) + WAF + Shield Standard | Responde desde el borde ~80 % del tráfico (supuesto de caché 70–90 %), así el pico ×5 casi no llega al origen. WAF y Shield Standard protegen esa entrada |
 | S3 (+ réplica CRR en otra región) | Guarda el sitio, las imágenes y el HTML generado. La réplica respalda el origen; el failover es **manual (runbook)**, cubierto por el RTO de 30 min |
-| API Gateway + Lambda API | Búsqueda, comentarios y suscripción, en serverless. Costo de Lambda en la presentación: USD 3,73 (mes normal) y USD 7,28 (mes con peak) |
+| API Gateway + Lambda API | CloudFront deriva aquí las solicitudes dinámicas: búsqueda, comentarios y suscripción, en serverless. Costo de Lambda en la presentación: USD 3,73 (mes normal) y USD 7,28 (mes con peak) |
 | DynamoDB (on-demand, con PITR) | Datos de la API y del CMS. Modo on-demand; PITR (recuperación a un punto en el tiempo) |
 | SES | Envío del newsletter |
 | Cognito + ALB + CMS en ECS Fargate | Flujo de publicación: el periodista inicia sesión con Cognito y entra al CMS por el ALB. 2 tareas (1 vCPU y 2 GiB cada una), 1 por zona, en subredes privadas, con Auto Scaling si la CPU supera 70 %. El lector no pasa por el CMS |
