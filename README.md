@@ -11,7 +11,7 @@ https://faro-digital-landing.vercel.app
 
 ## La empresa
 
-**El Faro Digital** es un diario en línea con unas **1 M de visitas al mes**, con **picos impredecibles** de tráfico cuando ocurren noticias. Presupuesto mensual de referencia: **1.000** (se asume USD).
+**El Faro Digital** es un diario en línea con unas **1 M de visitas al mes**, con **picos impredecibles** de tráfico cuando ocurren noticias. Presupuesto mensual de referencia: **USD 1.000**.
 
 La landing presenta la propuesta de valor y cuatro servicios: cobertura en tiempo real, alertas de última hora, boletín por correo, y archivo y reportajes. El contacto es un enlace de correo, sin formulario (así no hay nada que pueda fallar en la demo).
 
@@ -129,34 +129,57 @@ Solo se listan nombres, nunca valores. Viven en *Settings → Secrets and variab
 
 ## Arquitectura y relación con la Evaluación 1
 
-Resumen de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El diseño parte de que El Faro Digital tiene tráfico de lectura, muy cacheable, con **picos impredecibles por noticias**, y un presupuesto de 1.000 al mes (se asume USD). Principio rector: todo lo que se pueda servir desde el borde (CDN) se sirve desde el borde, y el origen solo atiende lo que no se puede cachear.
+Resumen de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Fuente de la arquitectura de la Evaluación 1: presentación del 12-nov-2026, **"El Faro Digital en AWS: serverless + CDN, CMS en contenedor"**. El diseño parte de que El Faro Digital tiene tráfico de lectura, muy cacheable, con **picos impredecibles por noticias**, y un presupuesto de **USD 1.000/mes**. Requisitos de la Evaluación 1: SLA 99,9 %, RTO 30 min, RPO 1 h y un pico ×5 durante 7 días; supuestos: 1.000.000 visitas/mes, 50 solicitudes y 2 MB por visita, caché del 80 % (70–90 %) y sin capa gratuita. Principio rector: todo lo que se pueda servir desde el borde (CDN) se sirve desde el borde, y el origen solo atiende lo que no se puede cachear.
 
-Arquitectura objetivo (visión completa, Evaluación 1):
+Arquitectura propuesta en la Evaluación 1 (AWS, región sa-east-1 con 2 zonas de disponibilidad, réplica de S3 en otra región):
 
 ```mermaid
 flowchart LR
-  U[Lectores] -->|HTTPS| CDN[CDN / Edge]
-  CDN --> EST[(Estáticos y media)]
-  CDN --> APP[Contenedores CMS / API autoescalables]
-  APP --> CACHE[(Caché en memoria)]
-  APP --> DB[(Base de datos administrada)]
-  MON[Monitoreo y costo] -.-> APP
-  GH[GitHub Actions] -->|imagen Docker| REG[(Registro de imágenes)]
-  REG --> APP
-  GH -->|build estático| EST
+    subgraph LECTURA["Flujo de lectura"]
+        LEC["Lector"] --> R53["Route 53"]
+        R53 --> CF["CloudFront<br/>plan Business, caché ~80 %"]
+        WAF["WAF + Shield Standard"] -.- CF
+        CF -->|"sitio + imágenes"| S3[("S3<br/>sitio, imágenes y HTML")]
+        CF -->|"dinámico: búsqueda,<br/>comentarios, suscripción"| APIGW["API Gateway"]
+        APIGW --> LAPI["Lambda API"]
+        LAPI --> SES["SES<br/>newsletter"]
+    end
+
+    subgraph PUBLICACION["Flujo de publicación"]
+        PER["Periodista"] -->|"login y publicación"| ALB["ALB"]
+        ALB -.->|"autenticación"| COG["Cognito"]
+        ALB --> ECS["CMS en ECS Fargate<br/>2 tareas × 1 vCPU / 2 GiB<br/>1 por AZ, subredes privadas<br/>Auto Scaling si CPU sobre 70 %"]
+        DDBS["DynamoDB Streams"] --> LREN["Lambda render"]
+    end
+
+    LAPI --> DDB[("DynamoDB<br/>on-demand + PITR")]
+    ECS --> DDB
+    ECS --> S3
+    DDB --> DDBS
+    LREN -->|"genera el HTML"| S3
+    LREN -->|"invalida la caché"| CF
+    S3 -.->|"CRR"| S3R[("S3 réplica<br/>otra región")]
+
+    subgraph TRANS["Transversales"]
+        T1["KMS · Secrets Manager · IAM (mínimo privilegio, MFA)"]
+        T2["CloudWatch · CloudTrail"]
+        T3["AWS Budgets · Cost Anomaly Detection"]
+    end
 ```
 
-En la Evaluación 2 se implementa la **capa CDN / Edge + estáticos**, que es donde vive la landing, con Vercel y despliegue solo desde GitHub Actions.
+En la Evaluación 2 se implementa la **capa CDN / Edge + estáticos**, que es donde vive la landing, con Vercel y despliegue solo desde GitHub Actions. Vercel reemplaza la capa CloudFront + S3 de la Evaluación 1.
 
-| En la arquitectura completa | En la Evaluación 2 | Por qué |
+| En la Evaluación 1 (AWS) | En la Evaluación 2 | Por qué |
 | --- | --- | --- |
-| CDN + almacenamiento de estáticos | Vercel cumple ambos roles | Alcance y tiempo: es la capa donde vive una landing |
-| Dominio propio | URL `*.vercel.app` | Costo; no aporta a la pauta |
-| Contenedores CMS/API autoescalables | No se despliegan: el contenedor se construye, escanea y valida en CI y corre en local | La landing es estática; servirla desde un contenedor sería más lento y caro para el mismo resultado. El Dockerfile demuestra que el artefacto está listo para esa capa |
-| Caché en memoria y base de datos | No aplica | La landing no tiene datos dinámicos |
-| Monitoreo y alertas | Verificación posterior al despliegue con `curl -f` | Alcance de la evaluación |
+| CloudFront (plan Business) + S3 (con réplica CRR) | **Vercel** cumple ambos roles: CDN + hosting de estáticos con HTTPS automático | **Costo:** plan Hobby gratis, frente a los USD 200 de CloudFront Business. **Tiempo:** listo en ~15 min. **Alcance:** es exactamente la capa donde vive una landing |
+| Route 53 / dominio propio | URL `*.vercel.app` | **Costo:** un dominio propio no aporta a la pauta. **Alcance:** la URL de Vercel ya trae HTTPS |
+| WAF + Shield Standard | No aplica a la landing | **Alcance:** la landing es estática, sin API ni formularios que proteger. Queda como mejora (sección 5) |
+| Lambda render (disparada por DynamoDB Streams) | No aplica | **Alcance:** la landing no se genera desde un CMS; Vite la construye en el pipeline de GitHub Actions |
+| API Gateway + Lambda API, DynamoDB, SES | No aplican | **Alcance:** landing estática sin datos dinámicos (sin búsqueda, comentarios ni newsletter) |
+| Cognito + ALB + CMS en ECS Fargate | No se despliegan. La imagen Docker se construye, se escanea con Trivy y se levanta en CI (`curl` al contenedor) | **Costo:** evita las tareas Fargate (USD 123,81 en la presentación). **Alcance:** no hay CMS en esta evaluación; servir una landing estática desde un contenedor sería más lento y caro. El Dockerfile multi-stage demuestra que el artefacto está listo para una capa de contenedores |
+| CloudWatch, CloudTrail, AWS Budgets, Cost Anomaly Detection | Verificación posterior al deploy con `curl -f` (y que el HTML tenga el SHA desplegado); costo $0 | **Costo:** sin gasto no hace falta alerta de presupuesto. **Tiempo / alcance:** la pauta pide verificar el deploy, no monitoreo continuo |
 
-**Por qué Vercel (y no AWS ni Render):** la arquitectura pone una CDN delante de los estáticos para absorber los picos, y Vercel *es* esa capa, administrada, gratuita y lista en unos 15 minutos (AWS S3 + CloudFront habría tomado cerca de una hora entre bucket, CDN, IAM y alerta de presupuesto; Render construye la imagen en cada despliegue y su plan gratuito duerme el servicio, lo que alarga la demo). Así el equipo concentra el tiempo en lo que evalúa la pauta: CI/CD, Docker y la demostración. El repositorio no se conecta a la integración Git de Vercel, para que no haya despliegues duplicados fuera del pipeline.
+**Por qué Vercel (y no lo propuesto en la Evaluación 1 ni Render):** la arquitectura de la Evaluación 1 pone CloudFront delante de S3 para absorber los picos, y Vercel cumple ese mismo rol, administrado, gratuito y listo en unos 15 minutos (lo propuesto en la Evaluación 1, S3 + CloudFront, habría tomado cerca de una hora entre bucket, CDN, IAM y alerta de presupuesto; Render construye la imagen en cada despliegue y su plan gratuito duerme el servicio, lo que alarga la demo). Así el equipo concentra el tiempo en lo que evalúa la pauta: CI/CD, Docker y la demostración. El repositorio no se conecta a la integración Git de Vercel, para que no haya despliegues duplicados fuera del pipeline.
 
 ## Costo
 
