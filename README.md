@@ -11,7 +11,7 @@ https://faro-digital-landing.vercel.app
 
 ## La empresa
 
-**El Faro Digital** es un diario en línea con unas **1 M de visitas al mes**, con **picos impredecibles** de tráfico cuando ocurren noticias. Presupuesto mensual de referencia: **1.000** (se asume USD).
+**El Faro Digital** es un diario en línea con unas **1 M de visitas al mes**, con **picos impredecibles** de tráfico cuando ocurren noticias. Presupuesto mensual de referencia: **USD 1.000**.
 
 La landing presenta la propuesta de valor y cuatro servicios: cobertura en tiempo real, alertas de última hora, boletín por correo, y archivo y reportajes. El contacto es un enlace de correo, sin formulario (así no hay nada que pueda fallar en la demo).
 
