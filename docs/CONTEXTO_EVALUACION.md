@@ -171,7 +171,7 @@ Estas son las preguntas que el profe va a hacer (C6, cierre de la demo y C7). Ha
 
 - [ ] Nombres y usuarios de GitHub de los 5 integrantes.
 - [ ] Usuario de GitHub del profesor (para darle acceso de lectura).
-- [ ] **Arquitectura propuesta en la Evaluación 1**: se propuso una en `docs/ARQUITECTURA.md`; si la entregada en la Eval 1 difiere, ajustar.
+- [x] **Arquitectura propuesta en la Evaluación 1**: verificada contra la presentación del 12-nov-2026 (AWS: serverless + CDN, CMS en contenedor) y reflejada en `docs/ARQUITECTURA.md` y el README.
 - [x] "1.000" = presupuesto mensual (confirmado).
 - [x] Stack de la landing confirmado (ver `CLAUDE.md`).
 - [x] Plataforma: **Vercel** desplegado desde GitHub Actions (decisión del grupo: no centrarse en AWS). Ver `docs/ARQUITECTURA.md`.
