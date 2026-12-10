@@ -1,3 +1,4 @@
+let prueba = 1
 // Punto de entrada de la landing (lo carga index.html).
 import './style.css';
 import { renderVersion } from './version.js';
